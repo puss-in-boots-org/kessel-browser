@@ -46,9 +46,20 @@ test("skyCss follows the clock", () => {
   for (const l of sky(0, "#f6f5f2")) assert.ok(l > 0.25, `midnight on light: ${l}`);
 });
 
-test("Instrument is Kessel's look: first, the default, one row, dark legends on orange", () => {
-  assert.ok(STYLE_IDS[0] === "instrument" && STYLES.instrument);
-  assert.equal(resolveStyle({}).id, "instrument");
+test("Arcade is Kessel's look: first, the default, one row, a coin-gold accent with dark legends", () => {
+  assert.ok(STYLE_IDS[0] === "arcade" && STYLES.arcade);
+  assert.equal(resolveStyle({}).id, "arcade");
+  const r = resolveStyle({ ui_style: "arcade", ui_custom: {} });
+  const look = buildLook(r, {}, null);
+  assert.equal(look.attrs["data-k-layout"], "one", "the address beside the tabs");
+  assert.equal(look.vars["--accent"], "#d6b25e");
+  assert.equal(look.vars["--accent-text"], "#0b0b10", "dark legends on the gold");
+  const wall = STYLES.arcade.presets.find((p) => p.name === "Wallpaper").values;
+  assert.deepEqual(wall, { mode: "wallpaper", wallTheme: true, wallSource: "desktop", accentFollow: true }, "the wallpaper's colours, as Instrument had them");
+});
+
+test("Instrument stays, a classic look: one row, dark legends on orange", () => {
+  assert.ok(STYLE_IDS.includes("instrument") && STYLES.instrument);
   const r = resolveStyle({ ui_style: "instrument", ui_custom: {} });
   const look = buildLook(r, {}, null);
   assert.equal(look.attrs["data-k-layout"], "one", "the address beside the tabs");

@@ -2429,6 +2429,8 @@ function updateShieldsButton() {
   btn.classList.toggle("off", !on);
   count.hidden = !on || blocked === 0;
   count.textContent = blocked > 99 ? "99+" : String(blocked);
+  // The same count as an arcade score ("012"), for looks that show it so.
+  count.dataset.score = String(Math.min(blocked, 999)).padStart(3, "0");
   btn.title = on ? `Shields: ${blocked} blocked on this page` : "Shields are off";
 }
 
@@ -5361,13 +5363,20 @@ function toggleEngineMenu() {
 
 window.addEventListener("DOMContentLoaded", async () => {
   await initTheme();
-  // The UI overhaul: everyone moves onto Instrument, Kessel's own look, once
-  // -- the look you had stays a click away under Settings -> Appearance ->
-  // Classic looks. (ui_gen 2 was its first draft, Canvas, now gone: a classic
-  // look picked since then stays.)
+  // Kessel's own look moves on once per profile -- now to Arcade (ui_gen 4):
+  // from before the overhaul, off a look that's gone (Canvas), or off
+  // Instrument, bringing Instrument's colour choices along (the wallpaper's
+  // colours, the rice hub's accent). A classic look picked since stays; the
+  // look you had stays a click away under Settings -> Appearance.
   const before = currentSettings();
   const gen = before?.features?.ui_gen ?? 0;
-  if (before && gen < 3) saveSettings({ ...(gen < 2 || !STYLES[before.ui_style] ? { ui_style: "instrument" } : {}), features: { ...before.features, ui_gen: 3 } }).catch(() => {});
+  if (before && gen < 4) {
+    const move = gen < 2 || !STYLES[before.ui_style] || before.ui_style === "instrument";
+    const mine = before.ui_custom?.instrument || {};
+    const carried = Object.fromEntries(["mode", "wallTheme", "wallSource", "accentFollow", "background", "wallpaper", "wallBlur"].filter((k) => k in mine).map((k) => [k, mine[k]]));
+    const lookPatch = move ? { ui_style: "arcade", ui_custom: { ...before.ui_custom, arcade: { ...carried, ...before.ui_custom?.arcade } } } : {};
+    saveSettings({ ...lookPatch, features: { ...before.features, ui_gen: 4 } }).catch(() => {});
+  }
   injectRefractionFilter();
   watchCustomWallpaper(currentSettings);
   // Account tabs copy the wallpaper and our geometry from Main (glass.js).

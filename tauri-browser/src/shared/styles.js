@@ -15,7 +15,7 @@
 
 import { paletteFromSwatches, wallpaperMode } from "./wallpaper-theme.js";
 
-export const STYLE_IDS = ["instrument", "glass", "clean", "futuristic", "robust", "vintage", "gamer", "fluent", "soft", "terminal", "aqua", "brutal"];
+export const STYLE_IDS = ["arcade", "instrument", "glass", "clean", "futuristic", "robust", "vintage", "gamer", "fluent", "soft", "terminal", "aqua", "brutal"];
 
 // --- Fonts ---------------------------------------------------------------------
 // Windows ships every one of these (Inter only if you installed it), so the
@@ -309,7 +309,41 @@ const BASE_PALETTE = {
 };
 
 export const STYLES = {
-  // Kessel's own look (instrument.css draws it): a warm grey case with one
+  // Kessel's own look (arcade.css draws it): an arcade cabinet, kept quiet.
+  // Tabs are cartridges with a label strip in their site's colour and a
+  // player number (Ctrl+1-8); a sleeping one shows pause, a loading one a
+  // coin. Buttons are round arcade buttons, a ring only under the mouse;
+  // menus and Kessel's pages are option screens with a cursor; counts are
+  // scores. Muted colours, one UI font, mono only for numbers.
+  arcade: {
+    name: "Arcade",
+    tagline: "Kessel's own look: a quiet arcade cabinet -- tabs as cartridges numbered like players, round buttons, a cursor on what you pick, scores for what Shields blocks",
+    palette: {
+      dark: { bg: "#17161c", surface: "#1f1e26", surface2: "#27262f", hover: "#2f2e38", border: "#33313d", text: "#ecebf2", textDim: "#a7a4b6", textFaint: "#77748a", chromeBg: "#131218", railBg: "#131218", tabActiveBg: "#2b2a34", addressBg: "#0f0e13", link: "#e2c27a" },
+      light: { bg: "#efedf3", surface: "#f8f7fb", surface2: "#ffffff", hover: "#f1eff6", border: "#d6d3df", text: "#1d1b24", textDim: "#5c5969", textFaint: "#8d899b", chromeBg: "#e6e3ec", railBg: "#e6e3ec", tabActiveBg: "#ffffff", addressBg: "#ffffff", link: "#8a6a12", danger: "#c8352b", success: "#2e7d3a", warning: "#a86200" },
+    },
+    defaults: {
+      mode: "dark", accent: "#d6b25e", accent2: "#6aa99b", accentText: "dark",
+      font: "system", fontSize: 13.5, headingWeight: 600, letterSpacing: 0,
+      radius: 8, panelRadius: 10, buttonRadius: 8, iconShape: "rounded", iconStroke: 1.7,
+      toolbarLayout: "one", tabShape: "rounded", tabRadius: 6, tabHeight: 30, tabWidth: 200, tabGap: 4, tabPadding: 9, tabIndicator: "none",
+      navHeight: 44, buttonSize: 30, addressShape: "rounded", addressRadius: 8, addressHeight: 30, addressDisplay: "site", dividers: false,
+      background: "solid", shadow: 0, bookmarksHeight: 30,
+      railWidth: 52, railIcon: 34, railGap: 6,
+      easing: "smooth", tabAnimation: "fade", ntPanels: "bare", ntAlign: "center", scrollbarWidth: 8,
+    },
+    quick: ["mode", "accent", "toolbarLayout", "font", "fontSize", "tabShape", "radius", "addressDisplay"],
+    presets: [
+      { name: "Cabinet", values: {} },
+      { name: "Cocktail", values: { mode: "light" } },
+      // The desktop wallpaper's colours, with the rice hub's accent.
+      { name: "Wallpaper", values: { mode: "wallpaper", wallTheme: true, wallSource: "desktop", accentFollow: true } },
+      // The address on a row of its own, under the tabs.
+      { name: "Two rows", values: { toolbarLayout: "two" } },
+    ],
+  },
+
+  // Instrument, Kessel's look before Arcade (instrument.css draws it): a warm grey case with one
   // quiet row -- the address beside the tabs -- plain icons until you point
   // at them, the tab you're on raised in light, status on LEDs, and the LCD
   // kept for read-outs (the clock, counts). "addressBg" is the address
@@ -766,7 +800,7 @@ export function styleState(settings) {
   const s = settings || {};
   const custom = s.ui_custom && typeof s.ui_custom === "object" && !Array.isArray(s.ui_custom) ? s.ui_custom : {};
   if (s.ui_style && STYLES[s.ui_style]) return { id: s.ui_style, all: custom };
-  const id = s.glass_enabled === false ? "clean" : "instrument";
+  const id = s.glass_enabled === false ? "clean" : "arcade";
   const legacy = {};
   legacy.mode = s.theme === "light" ? "light" : "dark";
   if (s.accent && String(s.accent).toLowerCase() !== "#7c5cff") legacy.accent = s.accent;
