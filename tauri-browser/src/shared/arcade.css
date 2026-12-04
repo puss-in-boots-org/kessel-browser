@@ -145,8 +145,9 @@ html[data-ui-style="arcade"][data-page="toolbar"] {
   & #address-wrap { background: var(--k-address-bg, var(--surface-2)); border: 1px solid var(--border); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3); }
   & #address-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   &[data-k-layout="one"]:not(.vertical-tabs) #address-wrap:not(:has(#url-input:focus)) { flex: 0 1 clamp(300px, 24vw, 440px); min-width: 300px; }
-  & #address-wrap:not(:focus-within) #engine-btn,
-  & #address-wrap:not(:hover, :focus-within) #share-btn { display: none; }
+  /* Share fades in under the mouse, in its own place: buttons that appear
+     on hover or focus would shift the others under the pointer. */
+  & #address-wrap:not(:hover, :focus-within) #share-btn { opacity: 0; }
   & :is(#url-input, #url-display) { color: var(--text); caret-color: var(--accent); }
   & #url-input::placeholder { color: var(--text-faint); }
   & #url-display .u-host { color: var(--text); font-weight: 550; }
