@@ -1,0 +1,235 @@
+/* Arcade -- Kessel's own look: an arcade cabinet, kept quiet. The other
+   styles in shared/styles.js are the classic looks (Instrument, the look
+   before this one, among them); everything here applies only with Arcade on
+   (html[data-ui-style="arcade"]), so a classic look shows every page as it
+   was.
+
+   Muted cabinet colours with a coin-gold accent; one UI face (Segoe UI
+   Variable), mono only for numbers and the address's small print. Tabs are
+   cartridges: a label strip in their site's colour and a player number
+   (Ctrl+1-8); a sleeping one shows pause, a loading one a coin. Buttons are
+   round arcade buttons, a ring only under the mouse. Menus and Kessel's
+   pages are option screens with a cursor on what you pick; counts are
+   scores. The Home page keeps its own layout and takes only the colours.
+
+   Nothing glows and nothing moves on its own. html[data-k-page] names the
+   page, popups included (theme.js); imported by theme.css after
+   instrument.css, so the html[...] prefix beats each page's own <style>. */
+
+html[data-ui-style="arcade"] {
+  --k4-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --k4-hover: color-mix(in srgb, var(--text) 7%, transparent);
+  --k4-ring: color-mix(in srgb, var(--text) 20%, transparent);
+  --k4-teal: var(--accent-2, #6aa99b);
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+
+/* ===========================================================================
+   1. Parts, on every page
+   ========================================================================= */
+
+html[data-ui-style="arcade"] {
+  & .btn { border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); box-shadow: none; font-weight: 500; }
+  & .btn:hover { background: var(--surface-hover); }
+  & .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-text); }
+  & .btn.ghost { background: transparent; border-color: transparent; }
+  & .btn.ghost:hover { background: var(--k4-hover); }
+
+  & :is(input.field, textarea.field) { background: var(--k-address-bg, var(--surface-2)); border: 1px solid var(--border); border-radius: 8px; box-shadow: none; }
+  & :is(input.field, textarea.field):focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+  /* Switches: a round arcade button that slides along; on, the track is
+     coin gold. */
+  & .switch { width: 36px; height: 20px; background: color-mix(in srgb, var(--text-faint) 45%, transparent); }
+  & .switch::after { top: 3px; left: 3px; width: 14px; height: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 3px var(--k4-ring); }
+  & .switch.on { background: var(--accent); }
+  & .switch.on::after { transform: translateX(16px); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 55%, #000); }
+
+  & :is(.segmented, .segmented button, .chip) { border-radius: 999px; }
+  & :is(.segmented button.active, .chip.active) { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+
+  /* Shortcuts are small key labels. */
+  & :is(kbd, .key-chip) { font-family: var(--k4-mono); font-size: 10.5px; font-weight: 500; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); border-bottom-width: 2px; }
+
+  & :is(.card, .setting-card, .modal) { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: none; }
+
+  /* Labels, as an options screen prints them: small capitals, spaced. */
+  & :is(.k-card-title, .shortcut-category, .section-title, .side-title, label.label, .k-presets-head .k-label) {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  & .toast { border-radius: 999px; }
+  & .badge { font-family: var(--k4-mono); }
+}
+
+/* ===========================================================================
+   2. The window (index.html): cartridges in a row, round buttons, the
+      address beside them, Shields keeping score
+   ========================================================================= */
+
+html[data-ui-style="arcade"][data-page="toolbar"] {
+  /* Round arcade buttons: plain icons until the mouse is on one. */
+  & :is(#nav-cluster > button, #menu-cluster > button, #new-tab-btn, #tab-search-btn, .rail-btn, .strip-scroll) { background: transparent; border: none; border-radius: 50%; color: var(--text-dim); }
+  & :is(#nav-cluster > button, #menu-cluster > button, #new-tab-btn, #tab-search-btn, .rail-btn, .strip-scroll):hover { background: var(--k4-hover); box-shadow: inset 0 0 0 1.5px var(--k4-ring); color: var(--text); }
+  & :is(#nav-cluster > button, #menu-cluster > button, #new-tab-btn, #tab-search-btn, .rail-btn):active { scale: 0.94; }
+  & :is(#nav-cluster > button, #menu-cluster > button):disabled { color: var(--text-faint); box-shadow: none; }
+  & #nav-cluster { gap: 2px; }
+  /* The open side panel's button is lit. */
+  & .rail-btn.panel-open { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+  /* Kessel's own: the big round button. */
+  & .rail-logo { border-radius: 50%; background: var(--accent); color: var(--accent-text); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 55%, #000); transform: scale(0.88); }
+
+  /* Tabs: cartridges. A label strip on top in the site's colour (lit on the
+     one inserted), and a player number -- Ctrl+1 to 8 reach them. */
+  & :is(#tabs, #vtabs-list) { counter-reset: k4-player; }
+  & .tab {
+    counter-increment: k4-player;
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border-radius: 6px;
+    container-type: inline-size;
+    color: var(--text-dim);
+  }
+  & .tab:hover { background: var(--surface); color: var(--text); }
+  & .tab.active { background: var(--k-tab-active-bg, var(--surface-2)); border-color: var(--border); color: var(--text); box-shadow: 0 1px 0 rgb(0 0 0 / 0.22); }
+  & .tab.active .tab-title { font-weight: 550; }
+  & .tab::after,
+  & .tab.active::after {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: auto;
+    left: 9px;
+    right: 9px;
+    width: auto;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--tab-tint, var(--text-faint));
+    opacity: 0.45;
+    box-shadow: none;
+  }
+  & .tab.active::after { background: var(--tab-tint, var(--accent)); opacity: 1; }
+  & .tab-title::before {
+    content: counter(k4-player) "P";
+    margin-right: 5px;
+    font: 600 9px/1 var(--k4-mono);
+    letter-spacing: -0.04em;
+    vertical-align: 1px;
+    color: var(--text-faint);
+  }
+  & .tab.active .tab-title::before { color: var(--accent); }
+  & :is(.tab.narrow, .tab.pinned) .tab-title::before { content: none; }
+  /* A loading cartridge shows a coin (nothing spins); a sleeping one, pause. */
+  & .tab-favicon.loading { border-radius: 50%; background: var(--accent); box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--accent) 55%, #000); }
+  & .tab-favicon.loading svg { display: none; }
+  & .tab.discarded .tab-favicon > * { opacity: 0.25; }
+  & .tab.discarded .tab-favicon::after {
+    content: "";
+    position: absolute;
+    inset: 3px 4px;
+    background: linear-gradient(90deg, var(--text-dim) 0 35%, transparent 35% 65%, var(--text-dim) 65%);
+    border-radius: 1px;
+  }
+  & .tab .tab-audio { color: var(--k4-teal); }
+  & .tab .tab-audio.muted { color: var(--text-faint); }
+
+  /* The address: a marquee -- the site in the UI's face, the rest of the
+     address as small print. */
+  & #address-wrap { background: var(--k-address-bg, var(--surface-2)); border: 1px solid var(--border); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3); }
+  & #address-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  &[data-k-layout="one"]:not(.vertical-tabs) #address-wrap:not(:has(#url-input:focus)) { flex: 0 1 clamp(300px, 24vw, 440px); min-width: 300px; }
+  & #address-wrap:not(:focus-within) #engine-btn,
+  & #address-wrap:not(:hover, :focus-within) #share-btn { display: none; }
+  & :is(#url-input, #url-display) { color: var(--text); caret-color: var(--accent); }
+  & #url-input::placeholder { color: var(--text-faint); }
+  & #url-display .u-host { color: var(--text); font-weight: 550; }
+  & #url-display .u-rest { color: var(--text-faint); font-family: var(--k4-mono); font-size: 11.5px; letter-spacing: -0.01em; }
+  & #address-wrap button { color: var(--text-faint); border-radius: 50%; }
+  & #address-wrap button:hover { color: var(--text); background: var(--k4-hover); }
+  & #address-wrap #star-btn.starred { color: var(--accent); }
+  /* Shields keeps score. */
+  & #address-wrap #shields-btn:not(.off) { color: var(--k4-teal); }
+  & #shields-count { font-size: 0; background: transparent; }
+  & #shields-count::after { content: attr(data-score); font: 600 10px/1 var(--k4-mono); letter-spacing: 0.04em; color: var(--accent); }
+
+  & #drag-space { margin: 0; background: none; }
+  & #bookmarks-bar { background: var(--k-chrome-fill, var(--bg)); border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+  & #bookmarks-bar .bm-chip { border-radius: 999px; color: var(--text-dim); }
+  & #bookmarks-bar .bm-chip:hover { background: var(--k4-hover); color: var(--text); }
+}
+
+/* A crowded strip: the title matters more than the player number. */
+@container (max-width: 150px) {
+  html[data-ui-style="arcade"][data-page="toolbar"] .tab-title::before { content: none; }
+}
+
+/* ===========================================================================
+   3. Kessel's own pages: option screens. A cursor marks the page you're on;
+      labels are small capitals; counts read out as scores.
+   ========================================================================= */
+
+html[data-ui-style="arcade"]:is([data-k-page="settings"], [data-k-page="history"], [data-k-page="bookmarks"], [data-k-page="downloads"], [data-k-page="passwords"], [data-k-page="help"], [data-k-page="feeds"], [data-k-page="tasks"], [data-k-page="privacy"], [data-k-page="diagnostics"], [data-k-page="gpu"]) {
+  & :is(#side, #settings-nav) { background: var(--k-chrome-fill, var(--bg)); border-right: 1px solid var(--border); }
+  & :is(#side, #settings-nav) .nav-item { position: relative; border-radius: 8px; }
+  & :is(#side, #settings-nav) .nav-item:hover { background: var(--k4-hover); color: var(--text); }
+  & :is(#side, #settings-nav) .nav-item.active,
+  &[data-k-page="feeds"] .feed.on { background: var(--k4-hover); color: var(--text); font-weight: 600; box-shadow: none; }
+  & :is(#side, #settings-nav) .nav-item.active svg { color: var(--accent); }
+  & :is(#side, #settings-nav) .nav-item.active::before {
+    content: "\25B6";
+    position: absolute;
+    left: -2px;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 8px;
+    color: var(--accent);
+  }
+  & main > header { background: transparent; }
+  & :is(.day, th, .content > h2) { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+  & :is(.visit .time, .visit .count, .dl-row .dl-sub, .about-value, .lr-sub) { font-family: var(--k4-mono); font-size: 11px; }
+  & td.num { font-family: var(--k4-mono); font-size: 11.5px; }
+  & .state::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--text-faint); vertical-align: 1px; }
+  & .state.ok::before { background: var(--k4-teal); }
+  & .state.warn::before { background: var(--accent); }
+}
+
+/* Privacy: the counts are scores. */
+html[data-ui-style="arcade"][data-k-page="privacy"] .tile .n { font-family: var(--k4-mono); font-weight: 600; letter-spacing: 0.04em; color: var(--accent); }
+
+/* ===========================================================================
+   4. Menus and popups: a cursor on the row you're about to pick. (Colour
+      and type only, and the cursor sits in the row's padding: Rust sizes
+      these windows from their rows.)
+   ========================================================================= */
+
+html[data-ui-style="arcade"]:is([data-k-page="menu"], [data-k-page="context"]) {
+  & .item { position: relative; }
+  & :is(.item:hover, .item.focused) { background: var(--k4-hover); border-radius: 8px; }
+  & :is(.item:hover, .item.focused)::before { content: "\25B6"; position: absolute; left: 1px; top: 50%; translate: 0 -50%; font-size: 7px; color: var(--accent); }
+  & .keys { font-family: var(--k4-mono); font-size: 10.5px; color: var(--text-faint); }
+  & .header { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+}
+
+html[data-ui-style="arcade"]:is([data-k-page="suggest"], [data-k-page="palette"], [data-k-page="tabsearch"]) {
+  & .row { position: relative; }
+  & :is(.row.selected, .row.focused) { background: var(--k4-hover); }
+  & :is(.row.selected, .row.focused)::before { content: "\25B6"; position: absolute; left: 1px; top: 50%; translate: 0 -50%; font-size: 7px; color: var(--accent); }
+  & :is(.detail.url, .sub, .side, #count) { font-family: var(--k4-mono); font-size: 11px; letter-spacing: 0; }
+  & .section { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+  & mark { background: transparent; color: var(--text); font-weight: 600; }
+}
+
+html[data-ui-style="arcade"]:is([data-k-page="siteinfo"], [data-k-page="shields"], [data-k-page="bookmark"], [data-k-page="hovercard"]) {
+  & h3 { font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+  & .rules button { border-radius: 999px; }
+  & .rules button.on { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  & :is(#host, #memory) { font-family: var(--k4-mono); font-size: 11px; }
+  & .stat b { font-family: var(--k4-mono); font-weight: 600; color: var(--accent); letter-spacing: 0.04em; }
+}

@@ -3,7 +3,8 @@
 // saved, and each style keeps its own changes.
 
 async function openSettings(k) {
-  await k.createTab("kessel://settings");
+  // (Settings opens on its overview now: straight to Appearance.)
+  await k.createTab("kessel://settings/appearance");
   const page = await k.page("settings.html");
   await page.waitFor(`document.querySelectorAll(".k-row").length > 100`);
   return page;
@@ -37,19 +38,26 @@ export const tests = [
     },
   },
   {
-    name: "the overhaul moves a profile onto Instrument once, keeping its old look",
+    name: "Kessel's look moves a profile onto Arcade once, keeping its old look",
     async run({ launch, assert, waitFor }) {
       const k = await launch({ settings: { ui_style: "robust", ui_custom: { robust: { accent: "#123456" } }, features: { ui_gen: 0 } } });
       const toolbar = await k.toolbar();
-      await waitFor(async () => (await htmlAttr(toolbar, "data-ui-style")) === "instrument", { message: "moved onto Instrument" });
-      await waitFor(() => saved(k).features?.ui_gen === 3, { message: "and that's remembered" });
+      await waitFor(async () => (await htmlAttr(toolbar, "data-ui-style")) === "arcade", { message: "moved onto Arcade" });
+      await waitFor(() => saved(k).features?.ui_gen === 4, { message: "and that's remembered" });
       assert.equal(saved(k).ui_custom?.robust?.accent, "#123456", "Robust keeps its changes, a click away");
-      // Canvas, the overhaul's first draft, is gone: a profile left on it
-      // moves too; a classic look picked since then stays.
+      // Off Instrument, its colour choices come along (the wallpaper's
+      // colours, the rice hub's accent).
+      const wall = { mode: "wallpaper", wallTheme: true, wallSource: "desktop", accentFollow: true };
+      const was = await launch({ settings: { ui_style: "instrument", ui_custom: { instrument: { ...wall, radius: 3 } }, features: { ui_gen: 3 } } });
+      await waitFor(() => saved(was).ui_style === "arcade" && saved(was).features?.ui_gen === 4, { message: "off Instrument onto Arcade" });
+      const sorted = (o) => Object.fromEntries(Object.entries(o || {}).sort());
+      assert.deepEqual(sorted(saved(was).ui_custom.arcade), sorted(wall), "its colours carried over, nothing else");
+      // Canvas is gone: a profile left on it moves; a classic look picked
+      // since stays.
       const drafted = await (await launch({ settings: { ui_style: "canvas", features: { ui_gen: 2 } } })).toolbar();
-      await waitFor(async () => (await htmlAttr(drafted, "data-ui-style")) === "instrument", { message: "off Canvas onto Instrument" });
-      const picked = await launch({ settings: { ui_style: "vintage", features: { ui_gen: 2 } } });
-      await waitFor(() => saved(picked).features?.ui_gen === 3, { message: "the move done" });
+      await waitFor(async () => (await htmlAttr(drafted, "data-ui-style")) === "arcade", { message: "off Canvas onto Arcade" });
+      const picked = await launch({ settings: { ui_style: "vintage", features: { ui_gen: 3 } } });
+      await waitFor(() => saved(picked).features?.ui_gen === 4, { message: "the move done" });
       assert.equal(await htmlAttr(await picked.toolbar(), "data-ui-style"), "vintage", "the classic look picked stays");
     },
   },
@@ -71,7 +79,7 @@ export const tests = [
     async run({ launch, assert, waitFor }) {
       const k = await launch();
       const toolbar = await k.toolbar();
-      assert.equal(await htmlAttr(toolbar, "data-ui-style"), "instrument", "Instrument by default");
+      assert.equal(await htmlAttr(toolbar, "data-ui-style"), "arcade", "Arcade by default");
       const settings = await openSettings(k);
       await settings.evaluate(`document.querySelector('.style-card[data-style="robust"]').click()`);
       await waitFor(async () => (await htmlAttr(toolbar, "data-ui-style")) === "robust", { message: "toolbar in Robust" });

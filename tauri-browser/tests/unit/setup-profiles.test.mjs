@@ -27,7 +27,7 @@ test("recommendPerformance: light for small PCs, full for big desktops, balanced
 
 test("looks and density follow the PC", () => {
   assert.equal(recommendStyle(describePc({}, { gpu: "Microsoft Basic Render Driver" }), "balanced"), "clean");
-  assert.equal(recommendStyle(describePc({}), "full"), "instrument");
+  assert.equal(recommendStyle(describePc({}), "full"), "arcade");
   assert.equal(recommendDensity({ touch: true }), "touch");
   assert.equal(recommendDensity({ screen: { w: 1366, h: 768 } }), "compact");
   assert.equal(recommendDensity({ screen: { w: 2560, h: 1440 } }), "normal");

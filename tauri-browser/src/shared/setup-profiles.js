@@ -119,13 +119,13 @@ export function currentPrivacy(settings) {
 // --- Looks ------------------------------------------------------------------------------
 
 // The styles the setup offers (all of them stay in Settings -> Appearance).
-export const SETUP_STYLES = ["instrument", "glass", "clean", "fluent"];
+export const SETUP_STYLES = ["arcade", "instrument", "glass", "clean"];
 
 // Liquid Glass blurs and bends what's behind it: lovely, and the heaviest
 // on a graphics card.
 export function recommendStyle(pc, performance) {
   if (pc.softwareGpu || performance === "light") return "clean";
-  return "instrument";
+  return "arcade";
 }
 
 // The density that suits the screen: big targets on a touch screen, more
@@ -158,7 +158,7 @@ export function setupPatch(settings, answers, allCustom = {}) {
   const features = { ...(settings?.features || {}), ...(PERFORMANCE[answers.performance]?.features || {}), setup_done: true };
   if (answers.density && answers.density !== "normal") features.ui_density = answers.density;
   else delete features.ui_density;
-  const style = answers.style || "instrument";
+  const style = answers.style || "arcade";
   const look = lookValues(answers);
   const mine = { ...(allCustom[style] || {}) };
   // A fresh choice of colours replaces the last one.

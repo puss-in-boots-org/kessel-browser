@@ -46,7 +46,7 @@ let desktopColours = null;
 
 const answers = {
   performance: "balanced",
-  style: "instrument",
+  style: "arcade",
   colours: "style",
   mode: "dark",
   showDesktop: false,
